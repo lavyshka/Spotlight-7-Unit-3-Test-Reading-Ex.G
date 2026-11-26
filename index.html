@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leonardo da Vinci - Reading Task</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700&display=swap');
+
+        :root {
+            --bg-color: #f4ecd8;
+            --text-color: #2c241b;
+            --accent-color: #8b5a2b;
+            --highlight-color: #e8d5b5;
+            --correct-color: #2e6b30;
+            --wrong-color: #8b2b2b;
+            --help-highlight: #ffe680;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(255,255,255,0.4) 0%, rgba(0,0,0,0.05) 100%),
+                url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100" height="100" filter="url(%23noise)" opacity="0.05"/></svg>');
+            color: var(--text-color);
+            font-family: 'EB Garamond', serif;
+            font-size: 18px;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(253, 250, 240, 0.85);
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid #d3c4a8;
+        }
+
+        h1, h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--accent-color);
+            text-align: center;
+            border-bottom: 2px solid #d3c4a8;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            text-align: left;
+            border-bottom: 1px solid #d3c4a8;
+            margin-top: 40px;
+        }
+
+        .subtitle {
+            text-align: right;
+            font-style: italic;
+            font-size: 0.9em;
+            color: #555;
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+
+        /* Интерактивные слова */
+        .word {
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            border-bottom: 1px dotted transparent;
+            display: inline-block;
+            position: relative;
+        }
+
+        .word:hover {
+            background-color: var(--highlight-color);
+            border-bottom: 1px dotted var(--accent-color);
+        }
+
+        .word.translated {
+            color: #d17905;
+            font-weight: bold;
+            font-style: italic;
+            background-color: #fff8e7;
+            padding: 0 4px;
+            border-radius: 3px;
+            border-bottom: none;
+        }
+
+        /* Кнопка звука */
+        .audio-controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-audio {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'EB Garamond', serif;
+            transition: background 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-audio:hover {
+            background-color: #5c3a1a;
+        }
+
+        /* Задание True/False */
+        .question-block {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e0d4c0;
+            background: rgba(255,255,255,0.5);
+            margin-bottom: 10px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .question-text {
+            flex: 1;
+            margin-right: 20px;
+        }
+
+        .question-num {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-right: 10px;
+        }
+
+        .tf-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-tf {
+            background: transparent;
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 8px 16px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .btn-tf:hover {
+            background: #e8d5b5;
+        }
+
+        .btn-tf.selected {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .btn-tf.correct {
+            background: var(--correct-color);
+            border-color: var(--correct-color);
+            color: white;
+        }
+
+        .btn-tf.wrong {
+            background: var(--wrong-color);
+            border-color: var(--wrong-color);
+            color: white;
+        }
+
+        .btn-help {
+            background: #f0e6d2;
+            border: 1px solid #b09b7a;
+            color: #4a3b2c;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            margin-left: 10px;
+            transition: all 0.2s;
+        }
+
+        .btn-help:hover {
+            background: #e0d0b8;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Подсветка Help */
+        .highlight-text {
+            background-color: var(--help-highlight) !important;
+            box-shadow: 0 0 8px rgba(255, 230, 128, 0.8);
+            border-radius: 3px;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+
+        /* Кнопка Check */
+        .check-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn-check {
+            background-color: #2c241b;
+            color: #f4ecd8;
+            border: none;
+            padding: 12px 40px;
+            font-size: 1.2em;
+            font-family: 'Playfair Display', serif;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .btn-check:hover {
+            background-color: #8b5a2b;
+        }
+
+        .score-display {
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-align: center;
+            display: none;
+        }
+
+        /* Пример */
+        .example-block {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f9f5ee;
+            border-left: 4px solid var(--accent-color);
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>LEONARDO DA VINCI – A GREAT ARTIST AND SCIENTIST</h1>
+    <div class="subtitle">by Adam Wilson</div>
+
+    <div class="audio-controls">
+        <button id="audioBtn" class="btn-audio">
+            <span id="audioIcon">▶</span> Listen to the text
+        </button>
+    </div>
+
+    <!-- ТЕКСТ -->
+    <div id="mainText">
+        <p>
+            The person I admire the most is Leonardo da Vinci. He was born on 15th April 1452 in the town of Vinci, Italy. His full name was Leonardo di ser Piero da Vinci, which means Leonardo, son of Piero from Vinci. He was not only one of the greatest painters of all time, but he was also an architect, sculptor, engineer, inventor, mathematician and musician.
+        </p>
+        <p>
+            Leonardo da Vinci was a very intelligent and imaginative man. He created many different designs. Some of them were for a bicycle, a helicopter, a parachute and even an aeroplane! He also liked to study everything in nature. You can find some of his notebooks in museums today. In them you can see drawings of plants and animals as well as detailed sketches of the human body!
+        </p>
+        <p>
+            Leonardo da Vinci paid a lot of attention to detail and his paintings are very realistic. The Mona Lisa, for example, is one of his best known works of art. It is a painting of a woman whose face often makes people wonder if she is smiling or not.
+        </p>
+        <p>
+            I admire Leonardo da Vinci for his amazing works of art and his great inventions. His artwork will last forever and people around the world admire it even today.
+        </p>
+    </div>
+
+    <!-- ЗАДАНИЕ -->
+    <h2>Ex. H Read the text and mark the statements True or False.</h2>
+    
+    <div class="example-block">
+        <div><span class="question-num">e.g.</span> Leonardo da Vinci was born in Venice, Italy.</div>
+        <div class="tf-buttons">
+            <button class="btn-tf" disabled>True</button>
+            <button class="btn-tf selected" disabled>False</button>
+        </div>
+    </div>
+
+    <div id="quiz-container">
+        <!-- Вопросы будут вставлены через JS -->
+    </div>
+
+    <div class="check-container">
+        <button class="btn-check" id="checkBtn">Check Answers</button>
+        <div class="score-display" id="scoreDisplay"></div>
+    </div>
+</div>
+
+<script>
+    // --- СЛОВАРЬ ПЕРЕВОДОВ ---
+    const dictionary = {
+        "the": "определенный артикль", "person": "человек", "i": "я", "admire": "восхищаюсь", 
+        "most": "больше всего", "is": "является", "leonardo": "Леонардо", "da": "да", "vinci": "Винчи",
+        "he": "он", "was": "был", "born": "рожден", "on": "на/в", "15th": "15-е", "april": "апреля",
+        "1452": "1452", "in": "в", "town": "город", "of": "из/от", "italy": "Италия",
+        "his": "его", "full": "полное", "name": "имя", "di": "ди", "ser": "сер", "piero": "Пьеро",
+        "which": "которое", "means": "означает", "son": "сын", "from": "из", "not": "не",
+        "only": "только", "one": "один", "greatest": "величайших", "painters": "художников",
+        "all": "все", "time": "время", "but": "но", "also": "также", "an": "неопределенный артикль",
+        "architect": "архитектор", "sculptor": "скульптор", "engineer": "инженер", "inventor": "изобретатель",
+        "mathematician": "математик", "and": "и", "musician": "музыкант",
+        "very": "очень", "intelligent": "умный", "imaginative": "с богатым воображением", "man": "человек",
+        "created": "создал", "many": "много", "different": "различных", "designs": "чертежей/проектов",
+        "some": "некоторые", "them": "из них", "were": "были", "for": "для", "a": "неопределенный артикль",
+        "bicycle": "велосипед", "helicopter": "вертолет", "parachute": "парашют", "even": "даже",
+        "aeroplane": "самолет", "liked": "нравилось", "to": "к/чтобы", "study": "изучать",
+        "everything": "всё", "nature": "природа", "you": "ты/вы", "can": "можешь", "find": "найти",
+        "notebooks": "записные книжки", "museums": "музеях", "today": "сегодня", "drawings": "рисунки",
+        "plants": "растений", "animals": "животных", "as": "как", "well": "хорошо (as well - также)",
+        "detailed": "детальные", "sketches": "наброски", "human": "человеческого", "body": "тело",
+        "paid": "уделял", "lot": "много", "attention": "внимание", "detail": "деталям", "paintings": "картины",
+        "are": "являются", "realistic": "реалистичными", "mona": "Мона", "lisa": "Лиза",
+        "example": "пример", "best": "лучших", "known": "известных", "works": "работы", "art": "искусства",
+        "it": "это", "painting": "картина", "woman": "женщины", "whose": "чьё", "face": "лицо",
+        "often": "часто", "makes": "заставляет", "people": "людей", "wonder": "задумываться", "if": "ли",
+        "she": "она", "smiling": "улыбается", "or": "или", "amazing": "удивительные", "inventions": "изобретения",
+        "artwork": "произведения искусства", "will": "будет", "last": "длиться", "forever": "вечно",
+        "around": "вокруг", "world": "мир", "even": "даже",
+        // Слова из задания
+        "father's": "отца", "father": "отец", "designed": "спроектировал", "none": "ни один",
+        "survive": "сохранились", "studied": "изучал", "tell": "сказать", "smiling": "улыбается"
+    };
+
+    // --- ЗАДАНИЕ ---
+    const questions = [
+        { id: 40, text: "His father’s name was Paolo.", answer: false, helpText: "His full name was Leonardo di ser Piero da Vinci, which means Leonardo, son of Piero from Vinci." },
+        { id: 41, text: "He designed a parachute.", answer: true, helpText: "Some of them were for a bicycle, a helicopter, a parachute and even an aeroplane!" },
+        { id: 42, text: "None of Da Vinci’s notebooks survive today.", answer: false, helpText: "You can find some of his notebooks in museums today." },
+        { id: 43, text: "Da Vinci studied the human body.", answer: true, helpText: "In them you can see drawings of plants and animals as well as detailed sketches of the human body!" },
+        { id: 44, text: "Some people can’t tell if the Mona Lisa is smiling.", answer: true, helpText: "The Mona Lisa, for example, is one of his best known works of art. It is a painting of a woman whose face often makes people wonder if she is smiling or not." }
+    ];
+
+    let userAnswers = {};
+
+    // --- ФУНКЦИЯ ОЗВУЧКИ ---
+    const audioBtn = document.getElementById('audioBtn');
+    const audioIcon = document.getElementById('audioIcon');
+    let synth = window.speechSynthesis;
+    let isSpeaking = false;
+
+    audioBtn.addEventListener('click', () => {
+        if (isSpeaking) {
+            synth.cancel();
+            isSpeaking = false;
+            audioBtn.innerHTML = '<span id="audioIcon">▶</span> Listen to the text';
+        } else {
+            const textToRead = document.getElementById('mainText').innerText;
+            const utterance = new SpeechSynthesisUtterance(textToRead);
+            utterance.lang = 'en-GB';
+            utterance.rate = 0.9;
+            
+            utterance.onend = () => {
+                isSpeaking = false;
+                audioBtn.innerHTML = '<span id="audioIcon">▶</span> Listen to the text';
+            };
+
+            synth.speak(utterance);
+            isSpeaking = true;
+            audioBtn.innerHTML = '<span id="audioIcon">⏹</span> Stop audio';
+        }
+    });
+
+    // --- ФУНКЦИЯ ПЕРЕВОДА СЛОВ ---
+    function wrapWords(element) {
+        const nodes = Array.from(element.childNodes);
+        
+        nodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                const words = node.textContent.split(/(\s+)/);
+                const fragment = document.createDocumentFragment();
+                
+                words.forEach(word => {
+                    if (word.trim().length > 0) {
+                        const span = document.createElement('span');
+                        span.className = 'word';
+                        span.textContent = word;
+                        const cleanWord = word.toLowerCase().replace(/[.,!?'’]/g, '');
+                        
+                        if (dictionary[cleanWord]) {
+                            span.dataset.original = word;
+                            span.dataset.translation = dictionary[cleanWord];
+                            span.addEventListener('click', function() {
+                                if (this.classList.contains('translated')) {
+                                    this.textContent = this.dataset.original;
+                                    this.classList.remove('translated');
+                                } else {
+                                    this.textContent = this.dataset.translation;
+                                    this.classList.add('translated');
+                                }
+                            });
+                        }
+                        fragment.appendChild(span);
+                    } else {
+                        fragment.appendChild(document.createTextNode(word));
+                    }
+                });
+                node.parentNode.replaceChild(fragment, node);
+            } else if (node.nodeType === Node.ELEMENT_NODE && node.nodeName !== 'BUTTON') {
+                wrapWords(node);
+            }
+        });
+    }
+
+    wrapWords(document.getElementById('mainText'));
+
+    // --- ГЕНЕРАЦИЯ ВОПРОСОВ ---
+    const quizContainer = document.getElementById('quiz-container');
+    
+    questions.forEach(q => {
+        const block = document.createElement('div');
+        block.className = 'question-block';
+        block.dataset.id = q.id;
+        
+        const textDiv = document.createElement('div');
+        textDiv.className = 'question-text';
+        textDiv.innerHTML = `<span class="question-num">${q.id}</span> <span class="q-text">${q.text}</span>`;
+        
+        const btnGroup = document.createElement('div');
+        btnGroup.className = 'tf-buttons';
+        
+        const btnTrue = document.createElement('button');
+        btnTrue.className = 'btn-tf';
+        btnTrue.textContent = 'True';
+        btnTrue.onclick = () => selectAnswer(q.id, true, btnTrue, btnFalse);
+        
+        const btnFalse = document.createElement('button');
+        btnFalse.className = 'btn-tf';
+        btnFalse.textContent = 'False';
+        btnFalse.onclick = () => selectAnswer(q.id, false, btnFalse, btnTrue);
+        
+        const btnHelp = document.createElement('button');
+        btnHelp.className = 'btn-help';
+        btnHelp.textContent = 'Help';
+        btnHelp.onclick = () => showHelp(q.helpText);
+        
+        btnGroup.appendChild(btnTrue);
+        btnGroup.appendChild(btnFalse);
+        btnGroup.appendChild(btnHelp);
+        
+        block.appendChild(textDiv);
+        block.appendChild(btnGroup);
+        quizContainer.appendChild(block);
+        
+        wrapWords(textDiv);
+    });
+
+    function selectAnswer(id, answer, selectedBtn, otherBtn) {
+        userAnswers[id] = answer;
+        selectedBtn.classList.add('selected');
+        otherBtn.classList.remove('selected');
+        
+        selectedBtn.classList.remove('correct', 'wrong');
+        otherBtn.classList.remove('correct', 'wrong');
+        document.getElementById('scoreDisplay').style.display = 'none';
+    }
+
+    // --- ИСПРАВЛЕННАЯ ФУНКЦИЯ HELP ---
+    function showHelp(helpSentence) {
+        // Убираем старую подсветку
+        document.querySelectorAll('.highlight-text').forEach(el => el.classList.remove('highlight-text'));
+
+        // Получаем все слова из текста (спаны)
+        const wordSpans = Array.from(document.querySelectorAll('#mainText .word'));
+        
+        // Очищаем искомое предложение от знаков препинания и разбиваем на слова
+        const searchWords = helpSentence.toLowerCase()
+                                      .replace(/[.,!?'’]/g, '')
+                                      .split(/\s+/)
+                                      .filter(w => w.length > 0);
+
+        // Ищем первое слово в тексте
+        for (let i = 0; i < wordSpans.length; i++) {
+            const spanText = wordSpans[i].textContent.toLowerCase().replace(/[.,!?'’]/g, '');
+            
+            if (spanText === searchWords[0]) {
+                // Проверяем, совпадают ли следующие слова
+                let isMatch = true;
+                for (let j = 1; j < searchWords.length; j++) {
+                    if (i + j >= wordSpans.length) { isMatch = false; break; }
+                    
+                    const nextSpanText = wordSpans[i + j].textContent.toLowerCase().replace(/[.,!?'’]/g, '');
+                    if (nextSpanText !== searchWords[j]) {
+                        isMatch = false;
+                        break;
+                    }
+                }
+
+                // Если нашли полное совпадение — подсвечиваем
+                if (isMatch) {
+                    for (let j = 0; j < searchWords.length; j++) {
+                        wordSpans[i + j].classList.add('highlight-text');
+                    }
+                    // Прокручиваем к первому подсвеченному слову
+                    wordSpans[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+        }
+    }
+
+    // --- ПРОВЕРКА ОТВЕТОВ ---
+    document.getElementById('checkBtn').addEventListener('click', () => {
+        let correctCount = 0;
+        let answeredCount = 0;
+
+        questions.forEach(q => {
+            const block = document.querySelector(`.question-block[data-id="${q.id}"]`);
+            const btnTrue = block.querySelectorAll('.btn-tf')[0];
+            const btnFalse = block.querySelectorAll('.btn-tf')[1];
+            
+            btnTrue.classList.remove('correct', 'wrong', 'selected');
+            btnFalse.classList.remove('correct', 'wrong', 'selected');
+
+            const userAns = userAnswers[q.id];
+            
+            if (userAns !== undefined) {
+                answeredCount++;
+                const correctBtn = q.answer ? btnTrue : btnFalse;
+                const wrongBtn = q.answer ? btnFalse : btnTrue;
+
+                if (userAns === q.answer) {
+                    correctCount++;
+                    correctBtn.classList.add('correct');
+                } else {
+                    correctBtn.classList.add('correct');
+                    wrongBtn.classList.add('wrong');
+                }
+            }
+        });
+
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        scoreDisplay.style.display = 'block';
+        
+        if (answeredCount < questions.length) {
+            scoreDisplay.textContent = `Please answer all questions. You answered ${answeredCount} out of ${questions.length}.`;
+            scoreDisplay.style.color = '#8b5a2b';
+        } else {
+            scoreDisplay.textContent = `Your score: ${correctCount} / ${questions.length}`;
+            if (correctCount === questions.length) {
+                scoreDisplay.style.color = '#2e6b30';
+                scoreDisplay.textContent += " - Excellent! Bravo Leonardo!";
+            } else {
+                scoreDisplay.style.color = '#8b2b2b';
+            }
+        }
+    });
+
+</script>
+</body>
+</html>
